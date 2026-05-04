@@ -55,6 +55,8 @@ class App(ctk.CTk):
             db=self.db,
             on_note_click=self._on_note_click,
             on_note_add=self._on_note_add,
+            on_note_edit=self._on_note_edit,
+            on_note_delete=self._on_note_delete,
         )
         self.note_list.grid(row=0, column=1, sticky="nsew")
         

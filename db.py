@@ -228,6 +228,16 @@ class Database:
         cursor = conn.cursor()
         cursor.execute("DELETE FROM notes WHERE id = ?", (note_id,))
         conn.commit()
+
+    def count_notes(self, category_id: int = None) -> int:
+        """统计便签数量（category_id=None 时统计全部）"""
+        conn = self._get_conn()
+        cursor = conn.cursor()
+        if category_id:
+            cursor.execute("SELECT COUNT(*) FROM notes WHERE category_id = ?", (category_id,))
+        else:
+            cursor.execute("SELECT COUNT(*) FROM notes")
+        return cursor.fetchone()[0]
     
     # ───────── 设置 ─────────
     

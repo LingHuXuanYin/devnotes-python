@@ -12,7 +12,6 @@ class Sidebar(ctk.CTkFrame):
     
     def __init__(self, master, db, on_select=None, on_change=None, defer_load=False):
         super().__init__(master, width=200, fg_color=COLORS["bg_card"], corner_radius=0)
-        self.master_widget = master
         self.db = db
         self.on_select = on_select
         self.on_change = on_change
@@ -74,9 +73,10 @@ class Sidebar(ctk.CTkFrame):
     
     def _create_all_button(self):
         """创建「全部」按钮"""
+        total = self.db.count_notes()
         btn = ctk.CTkButton(
             self.cat_frame,
-            text="📋 全部",
+            text=f"📋 全部  {total}",
             fg_color="transparent",
             text_color=COLORS["text_secondary"],
             hover_color=COLORS["bg_dark"],
@@ -89,9 +89,10 @@ class Sidebar(ctk.CTkFrame):
     
     def _create_cat_button(self, cat: Category):
         """创建分类按钮（支持右键菜单）"""
+        count = self.db.count_notes(cat.id)
         btn = ctk.CTkButton(
             self.cat_frame,
-            text=f"{cat.icon} {cat.name}",
+            text=f"{cat.icon} {cat.name}  {count}",
             fg_color="transparent",
             text_color=COLORS["text_secondary"],
             hover_color=COLORS["bg_dark"],
@@ -103,43 +104,36 @@ class Sidebar(ctk.CTkFrame):
         
         # 右键菜单
         def show_context_menu(event):
-            menu = tk.Menu(btn, tearoff=0, bg=COLORS["bg_card"], fg=COLORS["text_primary"],
-                          activebackground=COLORS["accent"], activeforeground=COLORS["text_primary"])
-            menu.add_command(label="重命名", command=lambda: self._rename_category(cat))
-            menu.add_command(label="删除", command=lambda: self._delete_category(cat))
-            menu.tk_popup(event.x_root, event.y_root)
+            ctx = tk.Menu(btn, tearoff=0,
+                          bg=COLORS["bg_card"], fg=COLORS["text_primary"],
+                          activebackground=COLORS["accent"],
+                          activeforeground=COLORS["text_primary"])
+            ctx.add_command(label="重命名",
+                            command=lambda: self._rename_category(cat))
+            ctx.add_command(label="删除",
+                            command=lambda: self._delete_category(cat))
+            ctx.tk_popup(event.x_root, event.y_root)
         
         btn.bind("<Button-3>", show_context_menu)
-        
         return btn
     
     def _select(self, cat_id: int):
         """选中分类"""
-        # 更新样式
         for cid, btn in self._cat_buttons.items():
             if cid == cat_id:
-                btn.configure(
-                    fg_color=COLORS["accent"],
-                    text_color=COLORS["text_primary"],
-                )
+                btn.configure(fg_color=COLORS["accent"],
+                              text_color=COLORS["text_primary"])
             else:
-                btn.configure(
-                    fg_color="transparent",
-                    text_color=COLORS["text_secondary"],
-                )
+                btn.configure(fg_color="transparent",
+                              text_color=COLORS["text_secondary"])
         
         self._selected_id = cat_id
-        
-        # 回调
         if self.on_select:
             self.on_select(cat_id if cat_id > 0 else None)
     
     def _add_category(self):
         """新建分类"""
-        dialog = ctk.CTkInputDialog(
-            text="输入分类名称：",
-            title="新建分类",
-        )
+        dialog = ctk.CTkInputDialog(text="输入分类名称：", title="新建分类")
         name = dialog.get_input()
         if name and name.strip():
             self.db.add_category(name.strip())
@@ -154,7 +148,7 @@ class Sidebar(ctk.CTkFrame):
             title="重命名分类",
         )
         new_name = dialog.get_input()
-        if new_name and new_name.strip():
+        if new_name and new.strip():
             self.db.update_category(cat.id, name=new_name.strip())
             self.load_categories()
             if self.on_change:
@@ -162,38 +156,28 @@ class Sidebar(ctk.CTkFrame):
     
     def _delete_category(self, cat: Category):
         """删除分类"""
-        # 检查该分类下是否有便签
         notes = self.db.get_notes(category_id=cat.id)
         
         if notes:
-            # 有便签，提示转移或删除
             choice = messagebox.askyesnocancel(
                 "删除分类",
                 f"分类「{cat.name}」下有 {len(notes)} 条便签。\n\n"
                 f"选择「是」：删除便签\n"
                 f"选择「否」：转移到「无分类」\n"
-                f"选择「取消」：不删除"
+                f"选择「取消」：不删除",
             )
-            
-            if choice is None:  # 取消
+            if choice is None:
                 return
-            
-            if choice:  # 删除便签
+            if choice:
                 for note in notes:
                     self.db.delete_note(note.id)
-            else:  # 转移到无分类
+            else:
                 for note in notes:
                     self.db.update_note(note.id, category_id=None)
         
-        # 删除分类
         self.db.delete_category(cat.id)
-        
-        # 如果删除的是当前选中，更新选中
         if self._selected_id == cat.id:
             self._select(0)
-        
         self.load_categories()
         if self.on_change:
             self.on_change()
-
-

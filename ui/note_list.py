@@ -1,6 +1,8 @@
 # -*- coding: utf-8 -*-
 """便签列表"""
 import customtkinter as ctk
+import tkinter as tk
+from tkinter import messagebox
 from theme import COLORS
 from db import Note
 
@@ -8,11 +10,14 @@ from db import Note
 class NoteList(ctk.CTkFrame):
     """便签列表"""
     
-    def __init__(self, master, db, on_note_click=None, on_note_add=None):
+    def __init__(self, master, db, on_note_click=None, on_note_add=None,
+                 on_note_edit=None, on_note_delete=None):
         super().__init__(master, fg_color=COLORS["bg_dark"])
         self.db = db
         self.on_note_click = on_note_click
         self.on_note_add = on_note_add
+        self.on_note_edit = on_note_edit
+        self.on_note_delete = on_note_delete
         
         self._category_id = None
         self._view_mode = "grid"
@@ -91,12 +96,10 @@ class NoteList(ctk.CTkFrame):
     
     def _render(self):
         """渲染便签列表"""
-        # 清空旧的
         for child in self.content.winfo_children():
             child.destroy()
         
         if not self._notes:
-            # 空状态
             empty = ctk.CTkLabel(
                 self.content,
                 text="暂无便签\n点击「+ 新建」创建第一条",
@@ -117,8 +120,12 @@ class NoteList(ctk.CTkFrame):
         for i, note in enumerate(self._notes):
             row = i // cols
             col = i % cols
-            
-            card = NoteCard(self.content, note=note, on_click=self.on_note_click)
+            card = NoteCard(
+                self.content, note=note,
+                on_click=self.on_note_click,
+                on_edit=self.on_note_edit,
+                on_delete=self._handle_delete,
+            )
             card.grid(row=row, column=col, padx=8, pady=8, sticky="nsew")
         
         for col in range(cols):
@@ -127,8 +134,21 @@ class NoteList(ctk.CTkFrame):
     def _render_list(self):
         """列表视图"""
         for note in self._notes:
-            card = NoteListCard(self.content, note=note, on_click=self.on_note_click)
+            card = NoteListCard(
+                self.content, note=note,
+                on_click=self.on_note_click,
+                on_edit=self.on_note_edit,
+                on_delete=self._handle_delete,
+            )
             card.pack(fill="x", pady=4)
+    
+    def _handle_delete(self, note):
+        """删除便签（带确认）"""
+        if messagebox.askyesno("删除确认", f"确定删除便签「{note.title}」？"):
+            self.db.delete_note(note.id)
+            self.refresh()
+            if self.on_note_delete:
+                self.on_note_delete(note.id)
     
     def _on_view_change(self, value):
         self._view_mode = "grid" if value == "网格" else "list"
@@ -139,17 +159,22 @@ class NoteList(ctk.CTkFrame):
 class NoteCard(ctk.CTkFrame):
     """便签卡片（网格）"""
     
-    def __init__(self, master, note, on_click=None):
+    def __init__(self, master, note, on_click=None, on_edit=None, on_delete=None):
         super().__init__(master, fg_color=COLORS["bg_card"], corner_radius=8, width=280, height=160)
         self.note = note
         self.on_click = on_click
+        self.on_edit = on_edit
+        self.on_delete = on_delete
         
         self._build_ui()
         
-        # hover + 点击
+        # hover + 左键点击
         self.bind("<Enter>", lambda e: self.configure(fg_color=COLORS["bg_card_hover"]))
         self.bind("<Leave>", lambda e: self.configure(fg_color=COLORS["bg_card"]))
-        self.bind("<Button-1>", lambda e: self._on_click())
+        self.bind("<Button-1>", lambda e: self._do_click())
+        
+        # 右键菜单
+        self.bind("<Button-3>", self._show_context_menu)
     
     def _build_ui(self):
         # 标题
@@ -194,28 +219,49 @@ class NoteCard(ctk.CTkFrame):
             )
             time_label.pack(side="right")
     
-    def _on_click(self):
+    def _do_click(self):
         if self.on_click:
             self.on_click(self.note)
+    
+    def _show_context_menu(self, event):
+        ctx = tk.Menu(self, tearoff=0,
+                      bg=COLORS["bg_card"], fg=COLORS["text_primary"],
+                      activebackground=COLORS["accent"],
+                      activeforeground=COLORS["text_primary"])
+        ctx.add_command(label="查看", command=self._do_click)
+        ctx.add_command(label="编辑", command=self._do_edit)
+        ctx.add_separator()
+        ctx.add_command(label="删除", command=self._do_delete)
+        ctx.tk_popup(event.x_root, event.y_root)
+    
+    def _do_edit(self):
+        if self.on_edit:
+            self.on_edit(self.note)
+    
+    def _do_delete(self):
+        if self.on_delete:
+            self.on_delete(self.note)
 
 
 class NoteListCard(ctk.CTkFrame):
     """便签卡片（列表）"""
     
-    def __init__(self, master, note, on_click=None):
+    def __init__(self, master, note, on_click=None, on_edit=None, on_delete=None):
         super().__init__(master, fg_color=COLORS["bg_card"], corner_radius=6, height=48)
         self.note = note
         self.on_click = on_click
+        self.on_edit = on_edit
+        self.on_delete = on_delete
         
         self.pack_propagate(False)
         self._build_ui()
         
         self.bind("<Enter>", lambda e: self.configure(fg_color=COLORS["bg_card_hover"]))
         self.bind("<Leave>", lambda e: self.configure(fg_color=COLORS["bg_card"]))
-        self.bind("<Button-1>", lambda e: self._on_click())
+        self.bind("<Button-1>", lambda e: self._do_click())
+        self.bind("<Button-3>", self._show_context_menu)
     
     def _build_ui(self):
-        # 标题
         title = ctk.CTkLabel(
             self, text=self.note.title,
             font=ctk.CTkFont(size=13, weight="bold"),
@@ -224,7 +270,6 @@ class NoteListCard(ctk.CTkFrame):
         )
         title.pack(side="left", padx=12, fill="x", expand=True)
         
-        # 时间
         time_text = self.note.updated_at[5:10] if self.note.updated_at else ""
         if time_text:
             time_label = ctk.CTkLabel(
@@ -234,6 +279,25 @@ class NoteListCard(ctk.CTkFrame):
             )
             time_label.pack(side="right", padx=12)
     
-    def _on_click(self):
+    def _do_click(self):
         if self.on_click:
             self.on_click(self.note)
+    
+    def _show_context_menu(self, event):
+        ctx = tk.Menu(self, tearoff=0,
+                      bg=COLORS["bg_card"], fg=COLORS["text_primary"],
+                      activebackground=COLORS["accent"],
+                      activeforeground=COLORS["text_primary"])
+        ctx.add_command(label="查看", command=self._do_click)
+        ctx.add_command(label="编辑", command=self._do_edit)
+        ctx.add_separator()
+        ctx.add_command(label="删除", command=self._do_delete)
+        ctx.tk_popup(event.x_root, event.y_root)
+    
+    def _do_edit(self):
+        if self.on_edit:
+            self.on_edit(self.note)
+    
+    def _do_delete(self):
+        if self.on_delete:
+            self.on_delete(self.note)
