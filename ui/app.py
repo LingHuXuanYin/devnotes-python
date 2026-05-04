@@ -14,7 +14,7 @@ from settings_panel import SettingsPanel
 class App(ctk.CTk):
     """DevNotes 主窗口"""
 
-    DB_PATH = os.path.join(os.path.expanduser("~"), ".qclaw", "devnotes_v2", "devnotes.db")
+    DB_PATH = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "data", "devnotes.db")
 
     def __init__(self):
         super().__init__()
