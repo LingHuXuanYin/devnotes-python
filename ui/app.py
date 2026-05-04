@@ -209,9 +209,7 @@ class App(ctk.CTk):
             self._show_modal_detail(note)
 
     def _on_note_add(self):
-        NoteEditor(self, self.db, on_save=lambda _: (
-            self.note_list.refresh() if hasattr(self, 'note_list') else None
-        ))
+        NoteEditor(self, self.db, on_save=lambda _: self._after_note_change())
 
     # ───────── 详情页 ─────────
 
@@ -264,12 +262,18 @@ class App(ctk.CTk):
     def _on_note_edit(self, note):
         self._close_detail()
         NoteEditor(self, self.db, note=note,
-                   on_save=lambda _: self.note_list.refresh() if hasattr(self, 'note_list') else None)
+                   on_save=lambda _: self._after_note_change())
 
     def _on_note_delete(self, note_id: int):
         self._close_detail()
-        if hasattr(self, 'note_list'):
+        self._after_note_change()
+
+    def _after_note_change(self):
+        """便签增/删/改后，刷新列表 + 侧边栏计数"""
+        if hasattr(self, 'note_list') and self._current_view == "notes":
             self.note_list.refresh()
+        if hasattr(self, 'sidebar'):
+            self.sidebar.refresh_counts()
 
     # ───────── 快捷键 ─────────
 

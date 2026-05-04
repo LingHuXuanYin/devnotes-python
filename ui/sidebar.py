@@ -70,6 +70,22 @@ class Sidebar(ctk.CTkFrame):
         # 默认选中"全部"
         if self._selected_id is None:
             self._select(0)
+
+    def refresh_counts(self):
+        """刷新所有分类的便签计数（不重建列表）"""
+        all_btn = self._cat_buttons.get(0)
+        if all_btn:
+            total = self.db.count_notes()
+            all_btn.configure(text=f"📋 全部  {total}")
+        for cat_id, btn in self._cat_buttons.items():
+            if cat_id == 0:
+                continue
+            # text 格式: "{icon} {name}  {count}" — 取 icon 部分
+            text = btn.cget("text")
+            parts = text.strip().split("  ")   # 双空格分隔 name 和 count
+            icon_part = parts[0] if parts else "📁"
+            count = self.db.count_notes(cat_id)
+            btn.configure(text=f"{icon_part}  {count}")
     
     def _create_all_button(self):
         """创建「全部」按钮"""
