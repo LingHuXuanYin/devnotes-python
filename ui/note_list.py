@@ -84,6 +84,7 @@ class NoteList(ctk.CTkFrame):
     def set_view_mode(self, mode: str):
         self._view_mode = mode
         self.view_seg.set("网格" if mode == "grid" else "列表")
+        self._render()  # 同步刷新视图
     
     def focus_search(self):
         self.search_entry.focus_set()
