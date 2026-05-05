@@ -3,7 +3,7 @@
 import customtkinter as ctk
 from tkinter import filedialog, messagebox
 import json, os
-from theme import COLORS
+from theme import COLORS, apply_theme
 
 
 class SettingsPanel(ctk.CTkFrame):
@@ -100,6 +100,7 @@ class SettingsPanel(ctk.CTkFrame):
         self.db.set_setting("theme", mode)
         import customtkinter as ctk
         ctk.set_appearance_mode(mode)
+        apply_theme()
 
     def _on_accent_change(self):
         self.db.set_setting("accent_color", self.accent_var.get())

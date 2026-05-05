@@ -2,7 +2,7 @@
 """主窗口 - 顶部导航栏 + 内嵌设置布局"""
 import os
 import customtkinter as ctk
-from theme import COLORS
+from theme import COLORS, apply_theme
 from db import Database
 from sidebar import Sidebar
 from note_list import NoteList
@@ -21,6 +21,12 @@ class App(ctk.CTk):
 
         # 数据库
         self.db = Database(self.DB_PATH)
+
+        # 主题初始化（优先读数据库设置，再同步 COLORS 字典）
+        import customtkinter as ctk
+        saved_theme = self.db.get_setting("theme", "dark")
+        ctk.set_appearance_mode(saved_theme)
+        apply_theme()
 
         # 窗口配置
         self.title("DevNotes v2")
