@@ -51,6 +51,9 @@ class App(ctk.CTk):
 
     def _build_header(self):
         """顶部导航栏"""
+        # underline 位置根据当前视图决定
+        underline_x = 100 if self._current_view == "notes" else 168
+        underline_w = 0.05 if self._current_view == "notes" else 0.05
         self.header = ctk.CTkFrame(self, height=48, fg_color=COLORS["bg_card"], corner_radius=0)
         self.header.pack(fill="x", side="top")
         self.header.pack_propagate(False)
@@ -104,7 +107,7 @@ class App(ctk.CTk):
 
         # Tab 下划线（用于指示当前选中的 Tab）
         self.tab_underline = ctk.CTkFrame(self.header, height=2, fg_color=COLORS["accent"])
-        self.tab_underline.place(x=100, rely=0.96, anchor="nw", relwidth=0.05)
+        self.tab_underline.place(x=underline_x, rely=0.96, anchor="nw", relwidth=underline_w)
 
     def _switch_view(self, view: str):
         """切换便签/设置视图"""
@@ -181,7 +184,7 @@ class App(ctk.CTk):
             # 隐藏侧边栏，显示设置面板
             self.sidebar.grid_forget()
             self.main_container.grid_columnconfigure(0, weight=1)
-            panel = SettingsPanel(self.main_container, self.db)
+            panel = SettingsPanel(self.main_container, self.db, on_theme_change=self._refresh_theme)
             panel.grid(row=0, column=0, sticky="nsew")
         else:
             # 显示侧边栏 + 便签列表
@@ -285,6 +288,25 @@ class App(ctk.CTk):
             self.note_list.refresh()
         if hasattr(self, 'sidebar'):
             self.sidebar.refresh_counts()
+
+    # ───────── 快捷键 ─────────
+
+    # ───────── 主题热切换 ─────────
+
+    def _refresh_theme(self):
+        """重建窗口主体以应用新主题配色（不退出不重启）"""
+        # 1. 关闭所有详情页
+        self._close_detail()
+        # 2. 更新 COLORS 字典
+        apply_theme()
+        # 3. 刷新窗口背景
+        self.configure(fg_color=COLORS["bg_dark"])
+        # 4. 重建 header
+        self.header.destroy()
+        self._build_header()
+        # 5. 重建 body（自动刷新当前视图）
+        self.body.destroy()
+        self._build_body()
 
     # ───────── 快捷键 ─────────
 

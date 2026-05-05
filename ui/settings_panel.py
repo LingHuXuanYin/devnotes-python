@@ -9,9 +9,10 @@ from theme import COLORS, apply_theme
 class SettingsPanel(ctk.CTkFrame):
     """内嵌设置面板"""
 
-    def __init__(self, master, db):
+    def __init__(self, master, db, on_theme_change=None):
         super().__init__(master, fg_color=COLORS["bg_dark"])
         self.db = db
+        self.on_theme_change = on_theme_change
         self._build_ui()
 
     def _build_ui(self):
@@ -101,6 +102,8 @@ class SettingsPanel(ctk.CTkFrame):
         import customtkinter as ctk
         ctk.set_appearance_mode(mode)
         apply_theme()
+        if self.on_theme_change:
+            self.on_theme_change()
 
     def _on_accent_change(self):
         self.db.set_setting("accent_color", self.accent_var.get())
