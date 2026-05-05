@@ -9,6 +9,7 @@ from note_list import NoteList
 from note_detail import NoteDetailModal, NoteDetailSidebar
 from note_editor import NoteEditor
 from settings_panel import SettingsPanel
+from theme import apply_theme, apply_fonts, get_font
 
 
 class App(ctk.CTk):
@@ -36,6 +37,9 @@ class App(ctk.CTk):
         self._current_view = "notes"  # "notes" | "settings"
 
         # 布局
+        # 应用字体设置（启动时从 DB 读）
+        apply_fonts(self.db)
+
         self._build_header()
         self._build_body()
 
@@ -52,7 +56,7 @@ class App(ctk.CTk):
         # Logo
         logo = ctk.CTkLabel(
             self.header, text="📋 DevNotes",
-            font=ctk.CTkFont(size=15, weight="bold"),
+            font=get_font(15, "bold"),
             text_color=COLORS["text_primary"],
         )
         logo.pack(side="left", padx=16, pady=0)
@@ -66,7 +70,7 @@ class App(ctk.CTk):
             fg_color="transparent",
             text_color=COLORS["accent"],
             hover_color=COLORS["bg_dark"],
-            font=ctk.CTkFont(size=14, weight="bold"),
+            font=get_font(14, "bold"),
             width=60,
             command=lambda: self._switch_view("notes"),
         )
@@ -77,7 +81,7 @@ class App(ctk.CTk):
             fg_color="transparent",
             text_color=COLORS["text_secondary"],
             hover_color=COLORS["bg_dark"],
-            font=ctk.CTkFont(size=14),
+            font=get_font(14),
             width=60,
             command=lambda: self._switch_view("settings"),
         )
@@ -108,22 +112,22 @@ class App(ctk.CTk):
         if view == "notes":
             self.notes_tab.configure(
                 text_color=COLORS["accent"],
-                font=ctk.CTkFont(size=14, weight="bold"),
+                font=get_font(14, "bold"),
             )
             self.settings_tab.configure(
                 text_color=COLORS["text_secondary"],
-                font=ctk.CTkFont(size=14),
+                font=get_font(14),
             )
             # 移动下划线
             self.tab_underline.place(x=100, rely=0.96, anchor="nw", relwidth=0.05)
         else:
             self.settings_tab.configure(
                 text_color=COLORS["accent"],
-                font=ctk.CTkFont(size=14, weight="bold"),
+                font=get_font(14, "bold"),
             )
             self.notes_tab.configure(
                 text_color=COLORS["text_secondary"],
-                font=ctk.CTkFont(size=14),
+                font=get_font(14),
             )
             self.tab_underline.place(x=168, rely=0.96, anchor="nw", relwidth=0.05)
 
@@ -175,7 +179,7 @@ class App(ctk.CTk):
             # 隐藏侧边栏，显示设置面板
             self.sidebar.grid_forget()
             self.main_container.grid_columnconfigure(0, weight=1)
-            panel = SettingsPanel(self.main_container, self.db)
+            panel = SettingsPanel(self.main_container, self.db, on_font_change=self._on_font_change)
             panel.grid(row=0, column=0, sticky="nsew")
         else:
             # 显示侧边栏 + 便签列表
@@ -212,6 +216,10 @@ class App(ctk.CTk):
 
     def _on_note_add(self):
         NoteEditor(self, self.db, on_save=lambda _: self._after_note_change())
+
+    def _on_font_change(self, chinese, mono):
+        """字体切换后重建主内容区（刷新便签卡片字体）"""
+        self._update_body()
 
     # ───────── 详情页 ─────────
 

@@ -103,8 +103,10 @@ class Database:
         # 初始化默认设置
         defaults = {
             "theme": "dark",
-            "detail_mode": "modal",  # modal / sidebar
-            "view_mode": "grid",     # grid / list
+            "detail_mode": "modal",
+            "view_mode": "grid",
+            "chinese_font": "Microsoft YaHei",
+            "mono_font": "Consolas",
         }
         for key, value in defaults.items():
             if not self.get_setting(key):

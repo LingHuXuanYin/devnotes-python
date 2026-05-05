@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """便签详情页 - 模态窗口 + 侧边栏面板"""
 import customtkinter as ctk
-from theme import COLORS
+from theme import COLORS, get_font
 
 
 class NoteDetailModal(ctk.CTkToplevel):
@@ -76,7 +76,7 @@ class NoteDetailModal(ctk.CTkToplevel):
         # 标题
         title = ctk.CTkLabel(
             content, text=self.note.title,
-            font=ctk.CTkFont(size=22, weight="bold"),
+            font=get_font(22, "bold"),
             text_color=COLORS["text_primary"],
             wraplength=720, anchor="w",
         )
@@ -92,7 +92,7 @@ class NoteDetailModal(ctk.CTkToplevel):
             tag_text = " ".join(f"#{t}" for t in tags)
             tag_label = ctk.CTkLabel(
                 meta, text=tag_text,
-                font=ctk.CTkFont(size=11),
+                font=get_font(11),
                 text_color=COLORS["accent"],
             )
             tag_label.pack(side="left")
@@ -102,7 +102,7 @@ class NoteDetailModal(ctk.CTkToplevel):
         if time_text:
             time_label = ctk.CTkLabel(
                 meta, text=time_text,
-                font=ctk.CTkFont(size=11),
+                font=get_font(11),
                 text_color=COLORS["text_muted"],
             )
             time_label.pack(side="right")
@@ -114,7 +114,7 @@ class NoteDetailModal(ctk.CTkToplevel):
         text_content = self.note.content or "(无内容)"
         body = ctk.CTkLabel(
             content, text=text_content,
-            font=ctk.CTkFont(size=13),
+            font=get_font(13),
             text_color=COLORS["text_secondary"],
             wraplength=720, justify="left", anchor="w",
         )
@@ -185,7 +185,7 @@ class NoteDetailSidebar(ctk.CTkFrame):
         # 标题
         self.title_label = ctk.CTkLabel(
             content, text=self.note.title,
-            font=ctk.CTkFont(size=18, weight="bold"),
+            font=get_font(18, "bold"),
             text_color=COLORS["text_primary"],
             wraplength=400, anchor="w",
         )
@@ -197,7 +197,7 @@ class NoteDetailSidebar(ctk.CTkFrame):
         # 正文
         self.content_label = ctk.CTkLabel(
             content, text=self.note.content or "(无内容)",
-            font=ctk.CTkFont(size=13),
+            font=get_font(13),
             text_color=COLORS["text_secondary"],
             wraplength=400, justify="left", anchor="w",
         )

@@ -3,22 +3,23 @@
 import customtkinter as ctk
 from tkinter import filedialog, messagebox
 import json, os
-from theme import COLORS
+from theme import COLORS, CHINESE_FONTS, MONO_FONTS, apply_fonts, get_font
 
 
 class SettingsPanel(ctk.CTkFrame):
     """内嵌设置面板"""
 
-    def __init__(self, master, db):
+    def __init__(self, master, db, on_font_change=None):
         super().__init__(master, fg_color=COLORS["bg_dark"])
         self.db = db
+        self.on_font_change = on_font_change
         self._build_ui()
 
     def _build_ui(self):
         # 标题
         title = ctk.CTkLabel(
             self, text="设置",
-            font=ctk.CTkFont(size=22, weight="bold"),
+            font=get_font(22, "bold"),
             text_color=COLORS["text_primary"],
         )
         title.pack(anchor="w", padx=24, pady=(20, 8))
@@ -31,6 +32,7 @@ class SettingsPanel(ctk.CTkFrame):
         scroll._scrollbar.configure(fg_color=COLORS["bg_card"])
 
         self._render_appearance(scroll)
+        self._render_fonts(scroll)
         self._render_detail(scroll)
         self._render_data(scroll)
         self._render_about(scroll)
@@ -38,7 +40,7 @@ class SettingsPanel(ctk.CTkFrame):
     def _section_title(self, parent, text, icon=""):
         label = ctk.CTkLabel(
             parent, text=f"{icon}  {text}" if icon else text,
-            font=ctk.CTkFont(size=15, weight="bold"),
+            font=get_font(15, "bold"),
             text_color=COLORS["accent"],
         )
         label.pack(anchor="w", padx=0, pady=(24, 12))
@@ -58,7 +60,7 @@ class SettingsPanel(ctk.CTkFrame):
 
         # 主题
         label = ctk.CTkLabel(inner, text="主题",
-                              font=ctk.CTkFont(size=13),
+                              font=get_font(13),
                               text_color=COLORS["text_secondary"])
         label.pack(anchor="w", pady=(0, 8))
 
@@ -73,7 +75,7 @@ class SettingsPanel(ctk.CTkFrame):
 
         # 强调色
         ctk.CTkLabel(inner, text="强调色",
-                     font=ctk.CTkFont(size=13),
+                     font=get_font(13),
                      text_color=COLORS["text_secondary"]).pack(anchor="w", pady=(16, 8))
 
         colors = [
@@ -104,6 +106,63 @@ class SettingsPanel(ctk.CTkFrame):
     def _on_accent_change(self):
         self.db.set_setting("accent_color", self.accent_var.get())
 
+    # ───────── 字体 ─────────
+
+    def _render_fonts(self, parent):
+        self._section_title(parent, "字体", "🔤")
+        inner = self._card(parent)
+
+        # 中文字体
+        ctk.CTkLabel(inner, text="中文正文",
+                     font=get_font(13),
+                     text_color=COLORS["text_secondary"]).pack(anchor="w", pady=(0, 6))
+
+        chinese_val = self.db.get_setting("chinese_font", "Microsoft YaHei")
+        self.chinese_var = ctk.StringVar(value=chinese_val)
+        chinese_frame = ctk.CTkFrame(inner, fg_color="transparent")
+        chinese_frame.pack(fill="x", pady=(0, 12))
+
+        for display_name, font_key in CHINESE_FONTS:
+            btn = ctk.CTkRadioButton(
+                chinese_frame, text=display_name, variable=self.chinese_var,
+                value=font_key,
+                fg_color=COLORS["accent"], hover_color=COLORS["accent_hover"],
+                command=self._on_font_change,
+            )
+            btn.pack(side="left", padx=(0, 16))
+
+        # 代码等宽字体
+        ctk.CTkLabel(inner, text="代码字体",
+                     font=get_font(13),
+                     text_color=COLORS["text_secondary"]).pack(anchor="w", pady=(0, 6))
+
+        mono_val = self.db.get_setting("mono_font", "Consolas")
+        self.mono_var = ctk.StringVar(value=mono_val)
+        mono_frame = ctk.CTkFrame(inner, fg_color="transparent")
+        mono_frame.pack(fill="x")
+
+        for display_name, font_key in MONO_FONTS:
+            btn = ctk.CTkRadioButton(
+                mono_frame, text=display_name, variable=self.mono_var,
+                value=font_key,
+                fg_color=COLORS["accent"], hover_color=COLORS["accent_hover"],
+                command=self._on_font_change,
+            )
+            btn.pack(side="left", padx=(0, 16))
+
+        self.font_preview = ctk.CTkLabel(
+            inner, text="预览：简体中文 ABCDEFG 1234567890",
+            font=get_font(12), text_color=COLORS["text_muted"],
+        )
+        self.font_preview.pack(anchor="w", pady=(12, 0))
+
+    def _on_font_change(self):
+        self.db.set_setting("chinese_font", self.chinese_var.get())
+        self.db.set_setting("mono_font", self.mono_var.get())
+        apply_fonts(self.db)
+        if self.on_font_change:
+            self.on_font_change(self.chinese_var.get(), self.mono_var.get())
+
     # ───────── 详情页 ─────────
 
     def _render_detail(self, parent):
@@ -111,7 +170,7 @@ class SettingsPanel(ctk.CTkFrame):
         inner = self._card(parent)
 
         ctk.CTkLabel(inner, text="详情显示模式",
-                     font=ctk.CTkFont(size=13),
+                     font=get_font(13),
                      text_color=COLORS["text_secondary"]).pack(anchor="w", pady=(0, 8))
 
         self.detail_mode_var = ctk.StringVar(value=self.db.get_setting("detail_mode", "modal"))
@@ -124,7 +183,7 @@ class SettingsPanel(ctk.CTkFrame):
             btn.pack(anchor="w", pady=2)
 
         ctk.CTkLabel(inner, text="代码高亮主题",
-                     font=ctk.CTkFont(size=13),
+                     font=get_font(13),
                      text_color=COLORS["text_secondary"]).pack(anchor="w", pady=(16, 8))
 
         self.code_theme_var = ctk.StringVar(value=self.db.get_setting("code_theme", "dracula"))
@@ -266,11 +325,11 @@ class SettingsPanel(ctk.CTkFrame):
         inner = self._card(parent)
 
         ctk.CTkLabel(inner, text="DevNotes v2",
-                     font=ctk.CTkFont(size=14, weight="bold"),
+                     font=get_font(14, "bold"),
                      text_color=COLORS["text_primary"]).pack(anchor="w")
         ctk.CTkLabel(inner, text="开发者便签工具 - 记录技术与灵感",
-                     font=ctk.CTkFont(size=12),
+                     font=get_font(12),
                      text_color=COLORS["text_secondary"]).pack(anchor="w", pady=(4, 0))
         ctk.CTkLabel(inner, text="Powered by Python + CustomTkinter",
-                     font=ctk.CTkFont(size=11),
+                     font=get_font(11),
                      text_color=COLORS["text_muted"]).pack(anchor="w", pady=(4, 0))

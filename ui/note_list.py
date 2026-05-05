@@ -3,7 +3,7 @@
 import customtkinter as ctk
 import tkinter as tk
 from tkinter import messagebox
-from theme import COLORS
+from theme import COLORS, get_font
 from db import Note
 
 
@@ -104,7 +104,7 @@ class NoteList(ctk.CTkFrame):
                 self.content,
                 text="暂无便签\n点击「+ 新建」创建第一条",
                 text_color=COLORS["text_muted"],
-                font=ctk.CTkFont(size=14),
+                font=get_font(14),
             )
             empty.pack(pady=60)
             return
@@ -193,7 +193,7 @@ class NoteCard(ctk.CTkFrame):
         # 标题
         title = ctk.CTkLabel(
             self, text=self.note.title,
-            font=ctk.CTkFont(size=14, weight="bold"),
+            font=get_font(14, "bold"),
             text_color=COLORS["text_primary"],
             wraplength=250, anchor="w",
         )
@@ -203,7 +203,7 @@ class NoteCard(ctk.CTkFrame):
         if self.note.preview:
             preview = ctk.CTkLabel(
                 self, text=self.note.preview,
-                font=ctk.CTkFont(size=12),
+                font=get_font(12),
                 text_color=COLORS["text_secondary"],
                 wraplength=250, anchor="w",
             )
@@ -218,7 +218,7 @@ class NoteCard(ctk.CTkFrame):
             tag_text = " ".join(f"#{t}" for t in tags)
             tag_label = ctk.CTkLabel(
                 bottom, text=tag_text,
-                font=ctk.CTkFont(size=10),
+                font=get_font(10),
                 text_color=COLORS["accent"],
             )
             tag_label.pack(side="left")
@@ -227,7 +227,7 @@ class NoteCard(ctk.CTkFrame):
         if time_text:
             time_label = ctk.CTkLabel(
                 bottom, text=time_text,
-                font=ctk.CTkFont(size=10),
+                font=get_font(10),
                 text_color=COLORS["text_muted"],
             )
             time_label.pack(side="right")
@@ -290,7 +290,7 @@ class NoteListCard(ctk.CTkFrame):
     def _build_ui(self):
         title = ctk.CTkLabel(
             self, text=self.note.title,
-            font=ctk.CTkFont(size=13, weight="bold"),
+            font=get_font(13, "bold"),
             text_color=COLORS["text_primary"],
             anchor="w",
         )
@@ -300,7 +300,7 @@ class NoteListCard(ctk.CTkFrame):
         if time_text:
             time_label = ctk.CTkLabel(
                 self, text=time_text,
-                font=ctk.CTkFont(size=11),
+                font=get_font(11),
                 text_color=COLORS["text_muted"],
             )
             time_label.pack(side="right", padx=12)

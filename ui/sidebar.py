@@ -3,7 +3,7 @@
 import customtkinter as ctk
 import tkinter as tk
 from tkinter import messagebox
-from theme import COLORS
+from theme import COLORS, get_font
 from db import Category
 
 
@@ -28,7 +28,7 @@ class Sidebar(ctk.CTkFrame):
         # 标题
         title = ctk.CTkLabel(
             self, text="DevNotes",
-            font=ctk.CTkFont(size=18, weight="bold"),
+            font=get_font(18, "bold"),
             text_color=COLORS["text_primary"],
         )
         title.pack(pady=(20, 16), padx=16, anchor="w")

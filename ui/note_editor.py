@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """便签编辑器"""
 import customtkinter as ctk
-from theme import COLORS
+from theme import COLORS, get_font
 
 
 class NoteEditor(ctk.CTkToplevel):
@@ -88,7 +88,7 @@ class NoteEditor(ctk.CTkToplevel):
         # 标题输入
         title_label = ctk.CTkLabel(
             content, text="标题",
-            font=ctk.CTkFont(size=12),
+            font=get_font(12),
             text_color=COLORS["text_secondary"],
         )
         title_label.pack(anchor="w")
@@ -105,7 +105,7 @@ class NoteEditor(ctk.CTkToplevel):
         # 内容输入
         content_label = ctk.CTkLabel(
             content, text="内容 (支持 Markdown)",
-            font=ctk.CTkFont(size=12),
+            font=get_font(12),
             text_color=COLORS["text_secondary"],
         )
         content_label.pack(anchor="w")
@@ -115,7 +115,7 @@ class NoteEditor(ctk.CTkToplevel):
             fg_color=COLORS["bg_card"],
             border_width=1,
             border_color=COLORS["border"],
-            font=ctk.CTkFont(size=13),
+            font=get_font(13),
         )
         self.content_text.pack(fill="both", expand=True, pady=(4, 0))
         
