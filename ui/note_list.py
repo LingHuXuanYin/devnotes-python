@@ -167,14 +167,27 @@ class NoteCard(ctk.CTkFrame):
         self.on_delete = on_delete
         
         self._build_ui()
-        
-        # hover + 左键点击
+        self._bind_all()
+    
+    def _bind_all(self):
+        """绑定所有事件到自身和所有子控件"""
+        # hover
         self.bind("<Enter>", lambda e: self.configure(fg_color=COLORS["bg_card_hover"]))
         self.bind("<Leave>", lambda e: self.configure(fg_color=COLORS["bg_card"]))
+        # 左键点击
         self.bind("<Button-1>", lambda e: self._do_click())
-        
         # 右键菜单
         self.bind("<Button-3>", self._show_context_menu)
+        
+        # 遍历所有子控件绑定相同事件
+        def bind_child(w):
+            w.bind("<Button-1>", lambda e: self._do_click())
+            w.bind("<Button-3>", self._show_context_menu)
+            for child in w.winfo_children():
+                bind_child(child)
+        
+        for child in self.winfo_children():
+            bind_child(child)
     
     def _build_ui(self):
         # 标题
@@ -255,11 +268,24 @@ class NoteListCard(ctk.CTkFrame):
         
         self.pack_propagate(False)
         self._build_ui()
-        
+        self._bind_all()
+    
+    def _bind_all(self):
+        """绑定所有事件到自身和所有子控件"""
         self.bind("<Enter>", lambda e: self.configure(fg_color=COLORS["bg_card_hover"]))
         self.bind("<Leave>", lambda e: self.configure(fg_color=COLORS["bg_card"]))
         self.bind("<Button-1>", lambda e: self._do_click())
         self.bind("<Button-3>", self._show_context_menu)
+        
+        # 遍历所有子控件绑定相同事件
+        def bind_child(w):
+            w.bind("<Button-1>", lambda e: self._do_click())
+            w.bind("<Button-3>", self._show_context_menu)
+            for child in w.winfo_children():
+                bind_child(child)
+        
+        for child in self.winfo_children():
+            bind_child(child)
     
     def _build_ui(self):
         title = ctk.CTkLabel(
