@@ -26,6 +26,7 @@ class Note:
     tags: List[str] = field(default_factory=list)
     created_at: str = ""
     updated_at: str = ""
+    color: Optional[str] = None
     
     @property
     def preview(self) -> str:

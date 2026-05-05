@@ -142,7 +142,9 @@ class App(ctk.CTk):
         self.body = ctk.CTkFrame(self, fg_color="transparent")
         self.body.pack(fill="both", expand=True, side="top")
         self.body.grid_rowconfigure(0, weight=1)
+        self.body.grid_columnconfigure(0, weight=0)
         self.body.grid_columnconfigure(1, weight=1)
+        self.body.grid_columnconfigure(2, weight=0)
 
         # 侧边栏
         self.sidebar = Sidebar(
@@ -233,7 +235,7 @@ class App(ctk.CTk):
             self._detail_panel.load_note(note)
         else:
             self._detail_panel = NoteDetailSidebar(
-                self, db=self.db, note=note,
+                self.body, db=self.db, note=note,
                 on_edit=self._on_note_edit,
                 on_delete=self._on_note_delete,
                 on_close=self._on_sidebar_close,
@@ -247,6 +249,7 @@ class App(ctk.CTk):
         if self._detail_panel:
             self._detail_panel.destroy()
             self._detail_panel = None
+            self.body.grid_columnconfigure(2, weight=0)
 
     def _close_detail(self):
         if self._detail_window:
@@ -258,6 +261,8 @@ class App(ctk.CTk):
         if self._detail_panel:
             self._detail_panel.destroy()
             self._detail_panel = None
+            self.body.grid_columnconfigure(2, weight=0)
+            self.body.grid_columnconfigure(1, weight=1)
 
     def _on_note_edit(self, note):
         self._close_detail()
